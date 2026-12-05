@@ -94,7 +94,7 @@ pub fn scan_environment(
     println!("[OK] Node.js: {}", node_bin.display());
 
     let deps_installed = if studio_dir.join("package.json").exists() {
-        ensure_studio_deps(&studio_dir, &npm_bin, check_only)?
+        ensure_studio_deps(&studio_dir, &node_bin, &npm_bin, check_only)?
     } else {
         println!("[WARN] studio/package.json not found, skipping Remotion deps check");
         false
@@ -272,7 +272,12 @@ pub fn is_deps_cached(studio_dir: &Path, expected_stamp: &str) -> bool {
     }
 }
 
-fn ensure_studio_deps(studio_dir: &Path, npm_bin: &Path, check_only: bool) -> Result<bool, String> {
+fn ensure_studio_deps(
+    studio_dir: &Path,
+    node_bin: &Path,
+    npm_bin: &Path,
+    check_only: bool,
+) -> Result<bool, String> {
     let pkg_bytes = fs::read(studio_dir.join("package.json"))
         .map_err(|e| format!("Failed to read studio/package.json: {e}"))?;
     let expected_stamp = compute_deps_stamp(&pkg_bytes);
@@ -288,9 +293,18 @@ fn ensure_studio_deps(studio_dir: &Path, npm_bin: &Path, check_only: bool) -> Re
     }
 
     println!("[INFO] Installing Remotion dependencies in studio/ ...");
-    let status = Command::new(npm_bin)
-        .arg("install")
-        .current_dir(studio_dir)
+    let mut cmd = Command::new(npm_bin);
+    cmd.arg("install").current_dir(studio_dir);
+    if let Some(node_dir) = node_bin.parent().filter(|p| !p.as_os_str().is_empty()) {
+        let mut paths = vec![node_dir.to_path_buf()];
+        if let Some(existing) = std::env::var_os("PATH") {
+            paths.extend(std::env::split_paths(&existing));
+        }
+        if let Ok(joined) = std::env::join_paths(paths) {
+            cmd.env("PATH", joined);
+        }
+    }
+    let status = cmd
         .status()
         .map_err(|e| format!("Failed to run npm install: {e}"))?;
     if !status.success() {

@@ -197,8 +197,12 @@ fn handle_connection(mut stream: TcpStream, state: AppState) {
             write_response(&mut stream, "200 OK", "application/json", body.as_bytes());
         }
         ("GET", "/api/models") => {
-            let agy_bin = state.agy_cfg.read().unwrap_or_else(|e| e.into_inner()).agy_bin.clone();
-            let items: Vec<String> = agy::list_models(&agy_bin)
+            let cfg = state.agy_cfg.read().unwrap_or_else(|e| e.into_inner()).clone();
+            if cfg.engine != "agy" {
+                write_response(&mut stream, "200 OK", "application/json", b"[]");
+                return;
+            }
+            let items: Vec<String> = agy::list_models(&cfg.agy_bin)
                 .into_iter()
                 .map(|m| m.to_json())
                 .collect();
@@ -206,8 +210,12 @@ fn handle_connection(mut stream: TcpStream, state: AppState) {
             write_response(&mut stream, "200 OK", "application/json", body.as_bytes());
         }
         ("GET", "/api/usage") => {
-            let agy_bin = state.agy_cfg.read().unwrap_or_else(|e| e.into_inner()).agy_bin.clone();
-            let items: Vec<String> = agy::fetch_usage(&agy_bin)
+            let cfg = state.agy_cfg.read().unwrap_or_else(|e| e.into_inner()).clone();
+            if cfg.engine != "agy" {
+                write_response(&mut stream, "200 OK", "application/json", b"[]");
+                return;
+            }
+            let items: Vec<String> = agy::fetch_usage(&cfg.agy_bin)
                 .into_iter()
                 .map(|u| u.to_json())
                 .collect();
@@ -476,11 +484,35 @@ fn find_subslice(haystack: &[u8], needle: &[u8]) -> Option<usize> {
     haystack.windows(needle.len()).position(|w| w == needle)
 }
 
+pub fn percent_decode(s: &str) -> String {
+    let bytes = s.as_bytes();
+    let mut out = Vec::with_capacity(bytes.len());
+    let mut i = 0;
+    while i < bytes.len() {
+        if bytes[i] == b'%' && i + 2 < bytes.len() {
+            if let Ok(hex) = std::str::from_utf8(&bytes[i + 1..i + 3]) {
+                if let Ok(val) = u8::from_str_radix(hex, 16) {
+                    out.push(val);
+                    i += 3;
+                    continue;
+                }
+            }
+        } else if bytes[i] == b'+' {
+            out.push(b' ');
+            i += 1;
+            continue;
+        }
+        out.push(bytes[i]);
+        i += 1;
+    }
+    String::from_utf8_lossy(&out).to_string()
+}
+
 fn parse_query_param(query: &str, key: &str) -> Option<String> {
     for pair in query.split('&') {
         if let Some((k, v)) = pair.split_once('=') {
             if k == key && !v.is_empty() {
-                return Some(v.to_string());
+                return Some(percent_decode(v));
             }
         }
     }
@@ -555,5 +587,11 @@ mod tests {
         assert_eq!(parse_json_bool(r#"{"sync_cli": true}"#, "sync_cli"), Some(true));
         assert_eq!(parse_json_bool(r#"{"model":"x","sync_cli":false}"#, "sync_cli"), Some(false));
         assert_eq!(parse_json_bool(r#"{"model":"x"}"#, "sync_cli"), None);
+    }
+
+    #[test]
+    fn percent_decodes_query_filenames() {
+        assert_eq!(percent_decode("logo%20klien.png"), "logo klien.png");
+        assert_eq!(percent_decode("a+b%2B1.mp3"), "a b+1.mp3");
     }
 }

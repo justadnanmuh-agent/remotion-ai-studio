@@ -71,9 +71,21 @@ impl PreviewManager {
             .stdout(Stdio::null())
             .stderr(Stdio::null());
 
-        let child = cmd
+        let mut child = cmd
             .spawn()
             .map_err(|e| format!("Failed to start Remotion Studio: {e}"))?;
+
+        let addr: std::net::SocketAddr = ([127, 0, 0, 1], self.port).into();
+        for _ in 0..32 {
+            if std::net::TcpStream::connect_timeout(&addr, std::time::Duration::from_millis(150)).is_ok() {
+                break;
+            }
+            if let Ok(Some(status)) = child.try_wait() {
+                return Err(format!("Remotion Studio exited early with {status}"));
+            }
+            thread::sleep(std::time::Duration::from_millis(250));
+        }
+
         *self.child.lock().unwrap_or_else(|e| e.into_inner()) = Some(child);
         Ok(self.port)
     }
