@@ -142,6 +142,13 @@
     .msg.assistant { align-self: flex-start; background: var(--panel-2); border: 1px solid var(--border); color: var(--text); }
     .activity { margin-bottom: 8px; padding-bottom: 6px; border-bottom: 1px solid var(--border); font-size: 12px; color: var(--muted); }
     .activity summary { cursor: pointer; user-select: none; }
+    .activity-head { display: inline-flex; align-items: center; gap: 7px; vertical-align: middle; }
+    .pulse-dot { width: 7px; height: 7px; border-radius: 50%; display: inline-block; flex-shrink: 0; background: var(--muted); }
+    .pulse-dot.working { background: var(--focus); animation: pulse-dot 1.2s ease-in-out infinite; }
+    .pulse-dot.done { background: var(--live); }
+    .pulse-dot.err { background: var(--err); }
+    @keyframes pulse-dot { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.35; transform: scale(0.75); } }
+    @media (prefers-reduced-motion: reduce) { .pulse-dot.working { animation: none; } }
     .activity-items { margin-top: 6px; font-family: var(--mono); font-size: 12px; display: flex; flex-direction: column; gap: 3px; }
 
     .long-chat-tip { display: none; align-items: center; justify-content: space-between; gap: 8px; padding: 7px 14px; background: var(--bg); border-top: 1px solid var(--border); font-size: 12px; color: var(--muted); }
@@ -473,7 +480,9 @@
         skill_default_desc: "Menggunakan template Remotion bawaan (React + TSX).",
         welcome_msg: "Halo! Tulis konsep video yang mau kamu buat, pakai tab Brief untuk brainstorming, atau tab Edit untuk ubah teks & warna dengan 0 token.",
         long_chat_msg: "Obrolan sudah panjang. Klik New Chat agar token lebih hemat.",
-        prompt_ph: "Tulis arahan edit video...", send: "Kirim",
+        prompt_ph: "Tulis arahan edit video...", send: "Kirim", sending: "Memproses...",
+        chat_working: "Sedang mengerjakan video...", chat_processing: "Sedang memproses...",
+        chat_step: "Langkah", chat_done: "Selesai", chat_steps_unit: "langkah", chat_step_done: "selesai",
         brief_topic: "Topik / Teks Utama", brief_ph: "Mis. Intro Channel Kopi Pagi",
         brief_format: "Format Video", brief_duration: "Durasi", brief_style: "Gaya / Mood",
         brainstorm_btn: "Brainstorm 3 Konsep", build_btn: "Langsung Buat Video",
@@ -493,7 +502,9 @@
         skill_default_desc: "Uses the built-in Remotion template (React + TSX).",
         welcome_msg: "Hi! Describe the video you want, use the Brief tab to brainstorm first, or use the Edit tab to tweak text & colors with 0 tokens.",
         long_chat_msg: "Thread is getting long. Start New Chat to save tokens.",
-        prompt_ph: "Describe your video edit...", send: "Send",
+        prompt_ph: "Describe your video edit...", send: "Send", sending: "Processing...",
+        chat_working: "Working on video...", chat_processing: "Processing...",
+        chat_step: "Step", chat_done: "Done", chat_steps_unit: "steps", chat_step_done: "done",
         brief_topic: "Topic / Headline", brief_ph: "e.g. Morning Coffee Channel Intro",
         brief_format: "Video Format", brief_duration: "Duration", brief_style: "Style / Mood",
         brainstorm_btn: "Brainstorm 3 Concepts", build_btn: "Build Video Now",
@@ -518,6 +529,7 @@
     let token = localStorage.getItem("remot2_token") || "";
     let currentLang = localStorage.getItem("sayakan_lang") || "id";
     let conversationId = null;
+    let isSending = false;
     let previewPort = 3001;
     let previewRunning = false;
     let syncCli = true;
@@ -552,6 +564,10 @@
       document.querySelectorAll(".lang-btn").forEach(b => b.classList.toggle("active", b.dataset.lang === lang));
       document.querySelectorAll("[data-i18n]").forEach(el => { if (dict[el.dataset.i18n]) el.textContent = dict[el.dataset.i18n]; });
       document.querySelectorAll("[data-i18n-ph]").forEach(el => { if (dict[el.dataset.i18nPh]) el.placeholder = dict[el.dataset.i18nPh]; });
+      if (isSending) {
+        const sendLabelEl = sendBtn.querySelector("span");
+        if (sendLabelEl) sendLabelEl.textContent = dict.sending;
+      }
       const count = document.getElementById("assetList").children.length;
       document.getElementById("asetTabBtn").textContent = `${dict.aset_tab} (${count})`;
       updateSkillDesc();
@@ -569,6 +585,12 @@
     document.addEventListener("click", e => {
       if (!aiPopover.contains(e.target) && e.target !== aiTrigger) aiPopover.classList.remove("open");
       if (!usagePopover.contains(e.target) && e.target !== usageTrigger) usagePopover.classList.remove("open");
+    });
+    document.addEventListener("keydown", e => {
+      if (e.key === "Escape") {
+        aiPopover.classList.remove("open");
+        usagePopover.classList.remove("open");
+      }
     });
 
     function refreshAiHeader() {
@@ -825,17 +847,32 @@
     }
 
     async function sendPrompt(prompt) {
-      if (!prompt.trim()) return;
+      if (!prompt.trim() || isSending) return;
       appendMessage("user", prompt);
       promptInput.value = "";
+      isSending = true;
       sendBtn.disabled = true;
+      const brainstormBtn = document.getElementById("brainstormBtn");
+      const buildBriefBtn = document.getElementById("buildBriefBtn");
+      brainstormBtn.disabled = true;
+      buildBriefBtn.disabled = true;
+      const sendLabelEl = sendBtn.querySelector("span");
+      if (sendLabelEl) sendLabelEl.textContent = (I18N[currentLang] || I18N.id).sending;
 
       const wrap = document.createElement("div");
       wrap.className = "msg assistant";
       const details = document.createElement("details");
       details.className = "activity";
       const summary = document.createElement("summary");
-      summary.textContent = "...";
+      const head = document.createElement("span");
+      head.className = "activity-head";
+      const dot = document.createElement("span");
+      dot.className = "pulse-dot working";
+      const label = document.createElement("span");
+      label.className = "activity-label";
+      head.appendChild(dot);
+      head.appendChild(label);
+      summary.appendChild(head);
       const list = document.createElement("div");
       list.className = "activity-items";
       details.appendChild(summary); details.appendChild(list);
@@ -843,6 +880,30 @@
       wrap.appendChild(details); wrap.appendChild(body);
       chatLog.appendChild(wrap);
       chatLog.scrollTop = chatLog.scrollHeight;
+
+      const startedAt = Date.now();
+      let stepCount = 0;
+      let lastStatus = "";
+      let activeRow = null;
+      let finished = false;
+
+      function updateSummary(state = "working") {
+        const d = I18N[currentLang] || I18N.id;
+        const secs = Math.max(0, Math.floor((Date.now() - startedAt) / 1000));
+        dot.className = "pulse-dot " + state;
+        if (state === "done") {
+          label.textContent = stepCount > 0 ? `${d.chat_done} · ${stepCount} ${d.chat_steps_unit} (${secs}s)` : `${d.chat_done} (${secs}s)`;
+        } else if (state === "err") {
+          label.textContent = `Error (${secs}s)`;
+        } else {
+          label.textContent = stepCount > 0
+            ? `${d.chat_working} (${d.chat_step} ${stepCount} · ${secs}s)`
+            : (lastStatus ? `${lastStatus} · ${secs}s` : `${d.chat_processing} · ${secs}s`);
+        }
+      }
+
+      updateSummary("working");
+      const timer = setInterval(() => { if (!finished) updateSummary("working"); }, 1000);
 
       try {
         const res = await fetch("/api/chat", {
@@ -864,25 +925,55 @@
             if (!line) continue;
             const ev = JSON.parse(line.slice(5).trim());
             if (ev.type === "session") conversationId = ev.id;
-            else if (ev.type === "status") summary.textContent = ev.text;
+            else if (ev.type === "status") { lastStatus = ev.text || ""; updateSummary("working"); }
             else if (ev.type === "tool") {
-              summary.textContent = ev.name;
-              const row = document.createElement("div"); row.textContent = `• ${ev.name} ${ev.detail}`;
-              list.appendChild(row);
+              const d = I18N[currentLang] || I18N.id;
+              const detail = (ev.detail || "").trim();
+              if (detail === "DONE" && activeRow) {
+                activeRow.textContent = `✓ ${d.chat_step} ${stepCount}: ${ev.name} (${d.chat_step_done})`;
+                activeRow = null;
+              } else if (detail !== "DONE") {
+                stepCount++;
+                const row = document.createElement("div");
+                row.textContent = `• ${d.chat_step} ${stepCount}: ${ev.name}${detail && detail !== "ACTIVE" ? " — " + detail : "..."}`;
+                list.appendChild(row);
+                activeRow = detail === "ACTIVE" ? row : null;
+              }
+              updateSummary("working");
             } else if (ev.type === "text") body.textContent += ev.delta;
-            else if (ev.type === "error") { summary.textContent = "Error"; body.textContent += `\n[Error] ${ev.message}`; }
-            else if (ev.type === "done") {
-              summary.textContent = "Selesai";
+            else if (ev.type === "error") {
+              finished = true;
+              updateSummary("err");
+              body.textContent += `\n[Error] ${ev.message}`;
+            } else if (ev.type === "done") {
+              if (activeRow) {
+                const d = I18N[currentLang] || I18N.id;
+                activeRow.textContent = activeRow.textContent.replace(/\.\.\.$/, ` (${d.chat_step_done})`);
+                activeRow = null;
+              }
+              finished = true;
+              updateSummary("done");
               if (previewRunning && previewFrame.src) previewFrame.src = previewFrame.src;
               loadProps(); loadUsage();
             }
             chatLog.scrollTop = chatLog.scrollHeight;
           }
         }
+        if (!finished) {
+          finished = true;
+          updateSummary("done");
+        }
       } catch (err) {
-        summary.textContent = "Error"; body.textContent = `Error: ${err.message}`;
+        finished = true;
+        updateSummary("err");
+        body.textContent = `Error: ${err.message}`;
       } finally {
+        clearInterval(timer);
+        isSending = false;
         sendBtn.disabled = false;
+        brainstormBtn.disabled = false;
+        buildBriefBtn.disabled = false;
+        if (sendLabelEl) sendLabelEl.textContent = (I18N[currentLang] || I18N.id).send;
         document.getElementById("longChatTip").classList.toggle("show", chatLog.children.length >= 6);
       }
     }
@@ -1001,6 +1092,7 @@
           method: "POST", headers: apiHeaders(),
           body: JSON.stringify({ composition_id: document.getElementById("compInput").value, output_name: document.getElementById("outInput").value })
         });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const reader = res.body.getReader(); const decoder = new TextDecoder(); let buf = "";
         while (true) {
           const { value, done } = await reader.read();
@@ -1016,6 +1108,9 @@
             else if (txt.startsWith("ERROR:")) summary.textContent = txt;
           }
         }
+      } catch (err) {
+        summary.textContent = `Error: ${err.message}`;
+        log.textContent += `ERROR: ${err.message}\n`;
       } finally { btn.disabled = false; }
     });
 

@@ -270,6 +270,28 @@ pub fn restore_studio_src(studio_dir: &Path, backup_dir: &Path) -> Result<(), St
     copy_dir_recursive(backup_dir, &src_dir)
 }
 
+/// Build CLI arguments for `remotion render`.
+/// Uses Remotion's isolated headless shell by default to avoid Windows Edge `Closed with 0` conflicts,
+/// unless `REMOTION_BROWSER_EXECUTABLE` is explicitly provided.
+pub fn build_render_args(
+    cli_js: &Path,
+    composition_id: &str,
+    out_file: &Path,
+    custom_browser: Option<&str>,
+) -> Vec<String> {
+    let mut args = vec![
+        cli_js.display().to_string(),
+        "render".to_string(),
+        "src/index.ts".to_string(),
+        composition_id.to_string(),
+        out_file.display().to_string(),
+    ];
+    if let Some(browser) = custom_browser.map(str::trim).filter(|s| !s.is_empty()) {
+        args.push(format!("--browser-executable={browser}"));
+    }
+    args
+}
+
 /// Render a Remotion composition to `projects/<output_name>` streaming progress lines.
 pub fn render_video(
     env: EnvStatus,
@@ -286,16 +308,16 @@ pub fn render_video(
     };
 
     let out_file = env.projects_dir.join(&output_name);
-    let mut cmd = Command::new(&env.node_bin);
-    cmd.arg(&cli_js)
-        .arg("render")
-        .arg("src/index.ts")
-        .arg(&composition_id)
-        .arg(&out_file);
+    let custom_browser = std::env::var("REMOTION_BROWSER_EXECUTABLE").ok();
+    let args = build_render_args(
+        &cli_js,
+        &composition_id,
+        &out_file,
+        custom_browser.as_deref(),
+    );
 
-    if let Some(browser) = &env.browser_bin {
-        cmd.arg(format!("--browser-executable={}", browser.display()));
-    }
+    let mut cmd = Command::new(&env.node_bin);
+    cmd.args(&args);
 
     cmd.current_dir(&env.studio_dir)
         .stdin(Stdio::null())
@@ -405,5 +427,24 @@ mod tests {
 
         assert_eq!(fs::read_to_string(studio.join("src").join("MainVideo.tsx")).unwrap(), "v1");
         let _ = fs::remove_dir_all(&tmp);
+    }
+
+    #[test]
+    fn builds_render_args_without_forcing_system_edge() {
+        let args = build_render_args(
+            Path::new("cli.js"),
+            "MainVideo",
+            Path::new("out.mp4"),
+            None,
+        );
+        assert!(!args.iter().any(|a| a.starts_with("--browser-executable=")));
+
+        let custom = build_render_args(
+            Path::new("cli.js"),
+            "MainVideo",
+            Path::new("out.mp4"),
+            Some("C:\\chrome.exe"),
+        );
+        assert!(custom.contains(&"--browser-executable=C:\\chrome.exe".to_string()));
     }
 }

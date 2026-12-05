@@ -27,6 +27,8 @@
 | TC-19 | `remotion.rs` | `sanitizes_and_validates_asset_filenames` | Sanitasi nama file aset media (`png/mp3/jpg`) & penolakan path traversal / ekstensi berbahaya |
 | TC-20 | `remotion.rs` | `reads_and_writes_props_json` | Baca/tulis `studio/props.json` untuk Mini-Inspector 0-Token |
 | TC-21 | `remotion.rs` | `backs_up_and_restores_studio_src` | Auto-backup `studio/src/` sebelum chat dan restore saat klik **Undo** |
+| TC-22 | `server.rs` | `percent_decodes_query_filenames` | Decode `%20` / `+` pada query filename upload aset |
+| TC-23 | `remotion.rs` | `builds_render_args_without_forcing_system_edge` | Render default tidak memaksa `msedge.exe` (pakai headless shell terisolasi), hanya pakai `--browser-executable` jika di-override |
 
 ---
 
