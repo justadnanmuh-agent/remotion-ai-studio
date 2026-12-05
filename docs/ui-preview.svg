@@ -1,0 +1,128 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="760" viewBox="0 0 1280 760" font-family="Segoe UI, system-ui, -apple-system, sans-serif">
+  <rect width="1280" height="760" fill="#11100f"/>
+
+  <!-- Top Studio Bar -->
+  <rect width="1280" height="48" fill="#191715"/>
+  <line x1="0" y1="48" x2="1280" y2="48" stroke="#302c28"/>
+  <rect x="16" y="19" width="10" height="10" rx="2" fill="#c84414"/>
+  <text x="34" y="29" fill="#f4efe6" font-size="15" font-weight="700">sayakanremotion</text>
+  <rect x="164" y="14" width="44" height="20" rx="4" fill="#23201d" stroke="#46403a"/>
+  <text x="172" y="28" fill="#f4efe6" font-size="11" font-weight="600">BETA</text>
+
+  <!-- Center AI Pill -->
+  <rect x="490" y="10" width="270" height="28" rx="14" fill="#23201d" stroke="#46403a"/>
+  <circle cx="508" cy="24" r="4" fill="#2ea043"/>
+  <text x="520" y="28" fill="#f4efe6" font-size="12.5" font-weight="500">Google AI · Orchestrator (Neon) ▾</text>
+
+  <!-- Header Right -->
+  <rect x="1008" y="11" width="58" height="26" rx="6" fill="#11100f" stroke="#302c28"/>
+  <rect x="1009" y="12" width="28" height="24" rx="5" fill="#23201d"/>
+  <text x="1017" y="28" fill="#f4efe6" font-size="11.5" font-weight="600">ID</text>
+  <text x="1044" y="28" fill="#b0a89c" font-size="11.5">EN</text>
+  <rect x="1074" y="11" width="104" height="26" rx="13" fill="#11100f" stroke="#302c28"/>
+  <circle cx="1088" cy="24" r="3.5" fill="#2ea043"/>
+  <text x="1098" y="28" fill="#b0a89c" font-size="11.5" font-family="Consolas, monospace">192.168.1.10</text>
+  <rect x="1186" y="10" width="78" height="28" rx="6" fill="#23201d" stroke="#302c28"/>
+  <text x="1199" y="28" fill="#f4efe6" font-size="12" font-weight="500">+ New Chat</text>
+
+  <!-- Left Pane: Monitor & Export Stage (760px wide) -->
+  <line x1="760" y1="48" x2="760" y2="728" stroke="#302c28"/>
+  <rect x="0" y="48" width="760" height="42" fill="#191715"/>
+  <line x1="0" y1="90" x2="760" y2="90" stroke="#302c28"/>
+  <rect x="14" y="56" width="112" height="26" rx="6" fill="#23201d" stroke="#302c28"/>
+  <text x="28" y="73" fill="#f4efe6" font-size="12">▶ Live Preview</text>
+  <rect x="134" y="56" width="132" height="26" rx="6" fill="#11100f" stroke="#302c28"/>
+  <rect x="135" y="57" width="44" height="24" rx="5" fill="#23201d"/>
+  <text x="144" y="73" fill="#f4efe6" font-size="11.5" font-weight="600" font-family="Consolas, monospace">16:9</text>
+  <text x="188" y="73" fill="#b0a89c" font-size="11.5" font-family="Consolas, monospace">9:16</text>
+  <text x="234" y="73" fill="#b0a89c" font-size="11.5" font-family="Consolas, monospace">1:1</text>
+  <rect x="598" y="57" width="148" height="24" rx="4" fill="#11100f" stroke="#302c28"/>
+  <text x="610" y="73" fill="#f4efe6" font-size="11.5" font-family="Consolas, monospace">1280×720 · 00:01:15</text>
+
+  <!-- Monitor Stage -->
+  <rect x="0" y="90" width="760" height="476" fill="#090807"/>
+  <rect x="44" y="114" width="672" height="378" rx="6" fill="#141210" stroke="#46403a"/>
+  <!-- Corner viewfinder marks -->
+  <path d="M56 138 V126 H68 M692 126 H704 V138 M56 468 V480 H68 M692 480 H704 V468" fill="none" stroke="#f4efe6" stroke-opacity="0.28" stroke-width="1.5"/>
+  <text x="380" y="294" text-anchor="middle" fill="#f4efe6" font-size="34" font-weight="800" letter-spacing="-0.5">BRAND LAUNCH 2026</text>
+  <text x="380" y="326" text-anchor="middle" fill="#e87b52" font-size="15" font-weight="500">Smooth Spring Typography · Remotion</text>
+
+  <!-- Scrubber -->
+  <rect x="44" y="510" width="34" height="28" rx="6" fill="#23201d" stroke="#302c28"/>
+  <text x="56" y="529" fill="#f4efe6" font-size="12">▶</text>
+  <rect x="88" y="522" width="580" height="4" rx="2" fill="#302c28"/>
+  <rect x="88" y="522" width="190" height="4" rx="2" fill="#c84414"/>
+  <circle cx="278" cy="524" r="7" fill="#c84414"/>
+  <rect x="678" y="512" width="38" height="24" rx="4" fill="#11100f" stroke="#302c28"/>
+  <text x="687" y="528" fill="#f4efe6" font-size="11.5" font-family="Consolas, monospace">45f</text>
+
+  <!-- Export Strip -->
+  <rect x="0" y="566" width="760" height="114" fill="#191715"/>
+  <line x1="0" y1="566" x2="760" y2="566" stroke="#302c28"/>
+  <rect x="16" y="582" width="120" height="32" rx="6" fill="#23201d" stroke="#302c28"/>
+  <text x="28" y="602" fill="#f4efe6" font-size="12.5" font-family="Consolas, monospace">MainVideo</text>
+  <rect x="144" y="582" width="474" height="32" rx="6" fill="#23201d" stroke="#302c28"/>
+  <text x="156" y="602" fill="#f4efe6" font-size="12.5" font-family="Consolas, monospace">intro_v3_spring</text>
+  <rect x="626" y="582" width="118" height="32" rx="6" fill="#c84414"/>
+  <text x="646" y="602" fill="#ffffff" font-size="12.5" font-weight="600">Export MP4</text>
+  <text x="16" y="636" fill="#b0a89c" font-size="12">▸ Siap export MP4 ke folder projects/</text>
+
+  <!-- Takes Strip -->
+  <rect x="0" y="680" width="760" height="48" fill="#11100f"/>
+  <line x1="0" y1="680" x2="760" y2="680" stroke="#302c28"/>
+  <text x="16" y="708" fill="#b0a89c" font-size="11.5" font-weight="600">TAKES</text>
+  <rect x="70" y="691" width="160" height="26" rx="6" fill="#191715" stroke="#302c28"/>
+  <text x="82" y="708" fill="#f4efe6" font-size="12" font-family="Consolas, monospace">intro_v1.mp4  1.8MB</text>
+  <rect x="240" y="691" width="194" height="26" rx="6" fill="#191715" stroke="#302c28"/>
+  <text x="252" y="708" fill="#f4efe6" font-size="12" font-family="Consolas, monospace">intro_v2_spring.mp4 2.1MB</text>
+
+  <!-- Right Pane: 4-Tab Director Rail -->
+  <rect x="761" y="48" width="519" height="42" fill="#191715"/>
+  <line x1="761" y1="90" x2="1280" y2="90" stroke="#302c28"/>
+  <rect x="774" y="56" width="54" height="26" rx="6" fill="#23201d" stroke="#46403a"/>
+  <text x="787" y="73" fill="#f4efe6" font-size="12.5" font-weight="600">Chat</text>
+  <text x="844" y="73" fill="#b0a89c" font-size="12.5">Brief</text>
+  <text x="894" y="73" fill="#b0a89c" font-size="12.5">Edit</text>
+  <text x="940" y="73" fill="#b0a89c" font-size="12.5">Aset (3)</text>
+  <rect x="1196" y="56" width="70" height="26" rx="6" fill="#23201d" stroke="#302c28"/>
+  <text x="1214" y="73" fill="#f4efe6" font-size="12">↺ Undo</text>
+
+  <!-- Skill Bar -->
+  <rect x="761" y="90" width="519" height="62" fill="#11100f"/>
+  <line x1="761" y1="152" x2="1280" y2="152" stroke="#302c28"/>
+  <text x="776" y="114" fill="#b0a89c" font-size="12">Skill</text>
+  <rect x="814" y="98" width="414" height="26" rx="6" fill="#23201d" stroke="#302c28"/>
+  <text x="826" y="115" fill="#f4efe6" font-size="12.5">Default (Remotion)</text>
+  <rect x="1236" y="98" width="30" height="26" rx="6" fill="#23201d" stroke="#302c28"/>
+  <text x="1246" y="115" fill="#f4efe6" font-size="12">↻</text>
+  <text x="776" y="140" fill="#b0a89c" font-size="11.5">Menggunakan template Remotion bawaan (React + TSX).</text>
+
+  <!-- Chat Stream -->
+  <rect x="761" y="152" width="519" height="514" fill="#191715"/>
+  <rect x="854" y="172" width="410" height="56" rx="8" fill="#c84414"/>
+  <text x="868" y="196" fill="#ffffff" font-size="13.5">Buat intro video 5 detik untuk Brand Launch 2026</text>
+  <text x="868" y="215" fill="#ffffff" font-size="13.5">dengan animasi spring yang halus.</text>
+
+  <rect x="776" y="244" width="460" height="122" rx="8" fill="#23201d" stroke="#302c28"/>
+  <text x="790" y="266" fill="#b0a89c" font-size="12">▾ Selesai · 2 langkah edit (Edited studio/src/MainVideo.tsx)</text>
+  <line x1="790" y1="276" x2="1220" y2="276" stroke="#302c28"/>
+  <text x="790" y="300" fill="#f4efe6" font-size="13.5">Sudah dibuat di MainVideo.tsx (150 frame @ 30fps).</text>
+  <text x="790" y="322" fill="#f4efe6" font-size="13.5">Pakai tab Brief untuk brainstorming, atau tab Edit untuk</text>
+  <text x="790" y="344" fill="#f4efe6" font-size="13.5">ubah teks &amp; warna dengan 0 token.</text>
+
+  <!-- Composer -->
+  <line x1="761" y1="666" x2="1280" y2="666" stroke="#302c28"/>
+  <rect x="776" y="678" width="404" height="38" rx="6" fill="#23201d" stroke="#302c28"/>
+  <text x="790" y="702" fill="#b0a89c" font-size="13">Tulis arahan edit video...</text>
+  <rect x="1188" y="678" width="78" height="38" rx="6" fill="#c84414"/>
+  <text x="1210" y="702" fill="#ffffff" font-size="13" font-weight="600">Kirim</text>
+
+  <!-- Footer -->
+  <rect x="0" y="728" width="1280" height="32" fill="#191715"/>
+  <line x1="0" y1="728" x2="1280" y2="728" stroke="#302c28"/>
+  <rect x="16" y="732" width="232" height="24" rx="12" fill="#11100f" stroke="#302c28"/>
+  <circle cx="30" cy="744" r="3.5" fill="#2ea043"/>
+  <text x="40" y="748" fill="#f4efe6" font-size="11.5" font-family="Consolas, monospace">Gemini · 5h: 98% · Weekly: 78%</text>
+  <text x="536" y="748" fill="#b0a89c" font-size="12">Bantu Adnan beli kopi Tuku <tspan fill="#f4efe6" text-decoration="underline">di sini</tspan></text>
+  <text x="1064" y="748" fill="#b0a89c" font-size="12">sayakanremotion · Created by justadnan</text>
+</svg>

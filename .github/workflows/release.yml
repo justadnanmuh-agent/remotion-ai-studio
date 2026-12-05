@@ -1,0 +1,51 @@
+name: Release sayakanremotion
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - run: cargo test
+      - run: cargo build --release
+      - name: Package Windows release
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path dist/studio, dist/projects, dist/skills | Out-Null
+          Copy-Item target/release/remot2.exe dist/run.exe
+          Copy-Item README.md, README.id.md, USER_MANUAL.md, LICENSE dist/
+          Copy-Item studio/package.json, studio/tsconfig.json, studio/remotion.config.ts, studio/props.json dist/studio/
+          Copy-Item studio/src dist/studio/src -Recurse
+          New-Item -ItemType Directory -Force -Path dist/studio/public | Out-Null
+          Compress-Archive -Path dist/* -DestinationPath sayakanremotion-windows-x64.zip -CompressionLevel Optimal
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: sayakanremotion-windows-x64.zip
+
+  build-linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - run: cargo test
+      - run: cargo build --release
+      - name: Package Linux release
+        run: |
+          mkdir -p dist/bin dist/studio/public dist/projects dist/skills
+          cp target/release/remot2 dist/bin/remot2-linux-x64
+          cp run.sh README.md README.id.md USER_MANUAL.md LICENSE dist/
+          chmod +x dist/run.sh dist/bin/remot2-linux-x64
+          cp studio/package.json studio/tsconfig.json studio/remotion.config.ts studio/props.json dist/studio/
+          cp -r studio/src dist/studio/
+          tar -czf sayakanremotion-linux-x64.tar.gz -C dist .
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: sayakanremotion-linux-x64.tar.gz

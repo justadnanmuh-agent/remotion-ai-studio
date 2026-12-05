@@ -1,0 +1,8 @@
+[package]
+name = "remot2"
+version = "0.1.0"
+edition = "2021"
+authors = ["justadnan"]
+description = "Portable Remotion + Antigravity CLI Orchestrator Web Studio — Created by justadnan"
+
+[dependencies]
